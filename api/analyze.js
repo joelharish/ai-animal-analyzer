@@ -1,9 +1,15 @@
 import https from 'https';
 
-const PROMPT = `You are an expert animal biologist and veterinarian. Carefully analyze this image and return a comprehensive animal report as a single valid JSON object — no markdown, no code fences, just raw JSON.
+const PROMPT = `You are an expert animal biologist and veterinarian. Carefully analyze this image.
+
+IMPORTANT: If the image does NOT contain any animal, return ONLY this JSON and nothing else:
+{"isAnimal": false}
+
+If the image DOES contain an animal, return a comprehensive report as a single valid JSON object — no markdown, no code fences, just raw JSON.
 
 Use this exact schema:
 {
+  "isAnimal": true,
   "animalName": "Common name",
   "scientificName": "Latin/scientific name",
   "breed": "Specific breed or subspecies (use 'Wild' if wild animal, 'Mixed' if unclear)",
@@ -214,6 +220,12 @@ export default async function handler(req, res) {
 
     const raw    = await callGemini(data.toString('base64'), contentType, model);
     const result = parseJSON(raw);
+
+    const noAnimalNames = ['no animal', 'none', 'n/a', 'not an animal', 'no animal detected', 'unknown'];
+    const name = (result.animalName || '').toLowerCase().trim();
+    const isNoAnimal = result.isAnimal === false || !result.animalName || noAnimalNames.includes(name);
+    if (isNoAnimal) return res.status(200).json({ isAnimal: false });
+
     return res.status(200).json(result);
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Internal server error.' });

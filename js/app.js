@@ -129,10 +129,22 @@ async function analyze() {
   try {
     const data = await callBackend();
     clearInterval(S.loadTimer);
+    document.getElementById('loadBox').classList.remove('on');
+
+    if (data.isAnimal === false) {
+      S.file = null; S.result = null;
+      document.getElementById('fileIn').value = '';
+      document.getElementById('prevBox').classList.remove('on');
+      document.getElementById('resBox').classList.remove('on');
+      document.getElementById('dropZone').style.display = '';
+      showErr('No Animals Detected In This Image');
+      document.getElementById('errBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     S.result = data;
     saveHist(data);
     renderResults(data);
-    document.getElementById('loadBox').classList.remove('on');
     document.getElementById('resBox').classList.add('on');
     setTimeout(() => document.getElementById('resBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   } catch (err) {
