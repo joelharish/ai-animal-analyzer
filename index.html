@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Animal Analyzer</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-in">
+      <a href="#" class="logo">
+        <i class="fas fa-paw"></i>
+        <span>AniAI</span>
+      </a>
+      <nav class="nav">
+        <button class="theme-btn" id="themeBtn" title="Toggle theme">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-in">
+      <h1>Discover Any <span>Animal</span> Instantly</h1>
+      <p>Upload a photo — our AI identifies the species, breed, and generates a full care &amp; health report in
+        seconds.</p>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <div class="wrap">
+
+
+    <!-- ERROR -->
+    <div class="err-box" id="errBox">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div><strong>Error: </strong><span id="errMsg"></span></div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="upload-sec">
+      <div class="sec-title"><i class="fas fa-cloud-upload-alt"></i> Upload Animal Image</div>
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileIn').click()"
+        ondragover="onDragOver(event)" ondragleave="onDragLeave()" ondrop="onDrop(event)">
+        <div class="drop-icon"><i class="fas fa-camera"></i></div>
+        <p class="drop-title">Drop your image here or click to browse</p>
+        <p class="drop-sub">Identify any animal from a clear photo</p>
+        <div class="drop-hints">
+          <div class="drop-hint"><i class="fas fa-check"></i> JPG / JPEG</div>
+          <div class="drop-hint"><i class="fas fa-check"></i> PNG</div>
+          <div class="drop-hint"><i class="fas fa-check"></i> WEBP</div>
+          <div class="drop-hint"><i class="fas fa-check"></i> Max 10 MB</div>
+        </div>
+      </div>
+      <input type="file" id="fileIn" accept="image/jpeg,image/png,image/webp" onchange="onFileSelect(event)">
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="prev-box" id="prevBox">
+      <div class="sec-title"><i class="fas fa-image"></i> Image Preview</div>
+      <div class="prev-grid">
+        <div class="prev-img-wrap">
+          <img id="prevImg" src="" alt="Preview">
+          <button class="prev-change" onclick="reset()"><i class="fas fa-sync-alt"></i> Change</button>
+        </div>
+        <div>
+          <h3 id="prevName" style="margin-bottom:10px;font-size:1rem"></h3>
+          <div class="prev-meta">
+            <div class="prev-meta-i"><i class="fas fa-file-image"></i><span id="prevType"></span></div>
+            <div class="prev-meta-i"><i class="fas fa-weight-hanging"></i><span id="prevSize"></span></div>
+            <div class="prev-meta-i"><i class="fas fa-expand"></i><span id="prevDim">Loading...</span></div>
+          </div>
+          <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+            <i class="fas fa-microscope"></i> Analyze with AI
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="load-box" id="loadBox">
+      <div class="spin-wrap">
+        <div class="spin-ring"></div>
+        <div class="spin-ring"></div>
+        <div class="spin-ring"></div>
+        <div class="spin-icon"><i class="fas fa-paw"></i></div>
+      </div>
+      <div class="load-title">Analyzing your animal...</div>
+      <div class="load-status" id="loadStatus">Sending image to server...</div>
+      <div class="load-steps">
+        <div class="lstep active" id="ls1">Uploading Image</div>
+        <div class="lstep" id="ls2">Detecting Species</div>
+        <div class="lstep" id="ls3">Breed Analysis</div>
+        <div class="lstep" id="ls4">Generating Report</div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="res-box" id="resBox">
+
+      <!-- Overview -->
+      <div class="overview">
+        <div class="ov-hdr">
+          <img id="resultImg" class="result-img" src="" alt="Analyzed animal">
+          <div class="ani-id">
+            <h2 id="rName"></h2>
+            <div class="sci" id="rSci"></div>
+            <div class="breed-tag"><i class="fas fa-dna"></i><span id="rBreed"></span></div>
+          </div>
+          <div class="conf-box">
+            <div class="conf-label">AI Confidence</div>
+            <div class="conf-ring" id="confRing">
+              <div class="conf-val" id="confVal">--</div>
+            </div>
+          </div>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab-nav">
+          <button class="tbtn on" onclick="tab('breed',this)"><i class="fas fa-dna"></i> Breed Profile</button>
+          <button class="tbtn" onclick="tab('train',this)"><i class="fas fa-graduation-cap"></i> Training</button>
+          <button class="tbtn" onclick="tab('growth',this)"><i class="fas fa-seedling"></i> Growth &amp;
+            Feeding</button>
+          <button class="tbtn" onclick="tab('breed2',this)"><i class="fas fa-heart"></i> Breeding</button>
+          <button class="tbtn" onclick="tab('health',this)"><i class="fas fa-stethoscope"></i> Health</button>
+          <button class="tbtn" onclick="tab('facts',this)"><i class="fas fa-star"></i> Fun Facts</button>
+        </div>
+        <div class="tpane on" id="tp-breed"></div>
+        <div class="tpane" id="tp-train"></div>
+        <div class="tpane" id="tp-growth"></div>
+        <div class="tpane" id="tp-breed2"></div>
+        <div class="tpane" id="tp-health"></div>
+        <div class="tpane" id="tp-facts"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="res-actions">
+        <button class="btn btn-p" onclick="analyze()"><i class="fas fa-redo"></i> Re-Analyze</button>
+        <!-- <button class="btn btn-s" onclick="dlReport()"><i class="fas fa-download"></i> Download Report</button> -->
+        <button class="btn btn-s" onclick="reset()"><i class="fas fa-plus"></i> New Analysis</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="hist-sec">
+      <div class="hist-top">
+        <div class="sec-title" style="margin-bottom:0"><i class="fas fa-history"></i> Analysis History</div>
+        <button class="btn btn-d hidden" id="clearBtn" onclick="clearHist()"><i class="fas fa-trash"></i> Clear
+          All</button>
+      </div>
+      <div id="histCont"></div>
+    </div>
+
+  </div><!-- /wrap -->
+
+  <footer class="footer">
+    <p>AI Animal Analyzer &mdash; </p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
